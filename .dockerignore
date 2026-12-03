@@ -1,0 +1,9 @@
+.git
+.github
+.env
+.venv
+__pycache__
+*.sqlite3
+data
+docs
+REPORT.md

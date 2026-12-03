@@ -1,0 +1,364 @@
+openapi: 3.0.3
+info:
+  title: Планировщик подарков API
+  version: 1.0.0
+  description: 'Учебный API: подарки, статусы, фильтры и бюджет. Все суммы — целые
+    копейки. Авторизация отсутствует; сервер предназначен для локального запуска.'
+paths:
+  /api/v1/gifts/:
+    get:
+      operationId: api_v1_gifts_list
+      description: Список подарков от новых к старым. Фильтры объединяются условием
+        И.
+      parameters:
+      - in: query
+        name: recipient
+        schema:
+          type: string
+        description: 'Получатель: точное совпадение без учёта регистра.'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Поиск подстроки в названии, получателе и поводе без учёта регистра.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - bought
+          - given
+          - planned
+      tags:
+      - Подарки
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Gift'
+          description: ''
+    post:
+      operationId: api_v1_gifts_create
+      tags:
+      - Подарки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gift'
+          description: ''
+  /api/v1/gifts/{id}/:
+    get:
+      operationId: api_v1_gifts_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this gift.
+        required: true
+      tags:
+      - Подарки
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gift'
+          description: ''
+    put:
+      operationId: api_v1_gifts_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this gift.
+        required: true
+      tags:
+      - Подарки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GiftRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gift'
+          description: ''
+    patch:
+      operationId: api_v1_gifts_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this gift.
+        required: true
+      tags:
+      - Подарки
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedGiftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedGiftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedGiftRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gift'
+          description: ''
+    delete:
+      operationId: api_v1_gifts_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this gift.
+        required: true
+      tags:
+      - Подарки
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/summary/:
+    get:
+      operationId: api_v1_summary_retrieve
+      description: Бюджет выбранных подарков. Осталось купить — стоимость planned;
+        куплено — bought и given. Суммы в копейках.
+      parameters:
+      - in: query
+        name: recipient
+        schema:
+          type: string
+        description: 'Получатель: точное совпадение без учёта регистра.'
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Поиск подстроки в названии, получателе и поводе без учёта регистра.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - bought
+          - given
+          - planned
+      tags:
+      - Бюджет
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Budget'
+          description: ''
+  /health/ready/:
+    get:
+      operationId: health_ready_retrieve
+      tags:
+      - Состояние
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Budget:
+      type: object
+      properties:
+        count:
+          type: integer
+        total_kopecks:
+          type: integer
+        remaining_kopecks:
+          type: integer
+        purchased_kopecks:
+          type: integer
+        planned_count:
+          type: integer
+        bought_count:
+          type: integer
+        given_count:
+          type: integer
+      required:
+      - bought_count
+      - count
+      - given_count
+      - planned_count
+      - purchased_kopecks
+      - remaining_kopecks
+      - total_kopecks
+    Gift:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Подарок
+          maxLength: 200
+        recipient:
+          type: string
+          title: Получатель
+          maxLength: 100
+        occasion:
+          type: string
+          title: Повод
+          maxLength: 120
+        price_kopecks:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+          title: Стоимость в копейках
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - occasion
+      - price_kopecks
+      - recipient
+      - updated_at
+    GiftRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Подарок
+          maxLength: 200
+        recipient:
+          type: string
+          minLength: 1
+          title: Получатель
+          maxLength: 100
+        occasion:
+          type: string
+          minLength: 1
+          title: Повод
+          maxLength: 120
+        price_kopecks:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+          title: Стоимость в копейках
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+      required:
+      - name
+      - occasion
+      - price_kopecks
+      - recipient
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    PatchedGiftRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Подарок
+          maxLength: 200
+        recipient:
+          type: string
+          minLength: 1
+          title: Получатель
+          maxLength: 100
+        occasion:
+          type: string
+          minLength: 1
+          title: Повод
+          maxLength: 120
+        price_kopecks:
+          type: integer
+          maximum: 1000000000
+          minimum: 0
+          title: Стоимость в копейках
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+    StatusEnum:
+      enum:
+      - planned
+      - bought
+      - given
+      type: string
+      description: |-
+        * `planned` - Запланирован
+        * `bought` - Куплен
+        * `given` - Подарен
